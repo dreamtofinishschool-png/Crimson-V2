@@ -8,7 +8,16 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout cannot fetch SHA-256 repositories, so clone directly.
+      - name: Get the code
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" clone --depth 1 --branch "$BRANCH" "https://github.com/$GITHUB_REPOSITORY" src
+          cp -r src/. .
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
